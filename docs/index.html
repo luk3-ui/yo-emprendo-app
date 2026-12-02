@@ -327,6 +327,11 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .cart-del{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;color:#b42318}.cart-del:hover{background:#fbd5d0}.cart-del svg{width:28px;height:28px}
 .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 4px 0;border-top:2px solid var(--ink);font-size:22px;font-weight:700}.cart-total b{font-size:30px;color:#4846b3}
 .store-actions .btn.cart-btn{min-height:64px;font-size:22px}
+.etapas-seq{display:flex;flex-direction:column;gap:14px}
+.etapas-seq .eh{display:flex;align-items:center;justify-content:space-between;gap:10px}.etapas-seq .eh svg{width:26px;height:26px;flex:none}
+.etapas-seq .eb-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.etapas-seq .eb-row .ok{font-size:20px}.etapas-seq .eb-row .btn{width:auto;flex:0 1 220px;margin:0}
+.etapas-seq .etapa.cerrada .body{font-size:20px}
 .etapas-listas{display:flex;align-items:center;gap:8px;color:#15803d;margin-top:6px}.etapas-listas svg{width:24px;height:24px}
 /* cargar producto: foto elegida, botón X en los campos, voz escuchando y tarjeta de revisión */
 .pc-photo{flex:none;position:relative;height:220px;border:2px solid #1e40af;border-radius:20px;overflow:hidden;background:#fff}
@@ -652,7 +657,9 @@ const CST = [
 const CN = CST.length;   // 5
 const CH = ['En tu guía: págs. 4 y 5', 'En tu guía: págs. 6 a 10', 'En tu guía: págs. 12 y 13', 'En tu guía: págs. 14 y 15', 'En tu guía: págs. 16 y 17'];
 const cReady = () => S.cDone.size >= CN;
-R.cRoute = () => { const n = S.cDone.size; return { html: `${bar()}${hero('Tu carpeta', `${n} de ${CN} etapas listas`)}${prog(Math.min(n + 1, CN + 1), CN, 'feria', true)}<div class="hint" role="note">${ic('info')}<span>Cada etapa te dice qué páginas de tu guía mirar.</span></div><div class="t-feria" style="display:flex;flex-direction:column;gap:14px">${ordenEtapas(CST.map((c, i) => { const k = i + 1, done = S.cDone.has(k), open = k === 1 || S.cDone.has(k - 1) || done, st = done ? 'hecho' : open ? 'ahora' : 'cerrada'; return [st, etapaCard(k, c.t, st, open ? CH[i] : CLOSED, 'cStage', k)]; }))}</div>${btn('Ver la carpeta', 'cStage', { tone: 'feria', arg: CN + 1, dis: !cReady() })}`, kind: 'cRoute' }; };
+/* etapas en orden 1→5; la pantalla abre mostrando la última hecha, la que toca y la siguiente cerrada */
+const etapaSeq = (k, title, st, detail) => `<div class="etapa ${st}" data-etapa="${k}"><span class="eh">${k}. ${title}${st === 'cerrada' ? ic('lock') : ''}</span><div class="eb">${st === 'hecho' ? `<div class="eb-row"><span class="ok">${ic('check')}Hecho</span>${btn('Cambiar', 'cStage', { sec: true, icon: 'pen', keep: true, arg: k })}</div>` : `<span class="body">${detail}</span>${st === 'ahora' ? btn('Empezar →', 'cStage', { sec: true, arg: k }) : ''}`}</div></div>`;
+R.cRoute = () => { const n = S.cDone.size, first = Math.max(1, Math.min(n, CN - 2)); return { html: `${bar()}${hero('Tu carpeta', `${n} de ${CN} etapas listas`)}${prog(Math.min(n + 1, CN + 1), CN, 'feria', true)}<div class="t-feria etapas-seq">${CST.map((c, i) => { const k = i + 1, done = S.cDone.has(k), open = k === 1 || S.cDone.has(k - 1) || done, st = done ? 'hecho' : open ? 'ahora' : 'cerrada'; return etapaSeq(k, c.t, st, open ? CH[i] : `Se abre cuando termines la etapa ${k - 1}`); }).join('')}</div>${btn('Ver la carpeta', 'cStage', { tone: 'feria', arg: CN + 1, dis: !cReady() })}`, kind: 'cRoute', after: () => { if (first > 1) { const e = $(`[data-etapa="${first}"]`, screen); if (e) screen.scrollTop += e.getBoundingClientRect().top - screen.getBoundingClientRect().top - 12; } } }; };
 const TF = 'feria';
 const F = () => S.c.fotos;
 /* recuadro para subir una foto de la carpeta: muestra la miniatura cuando ya hay una */
@@ -823,6 +830,7 @@ function render(name, arg) {
   const h = $('h1[tabindex="-1"]', screen); if (h) h.focus({ preventScroll: true });
   if (BAN[name]) BT = setTimeout(() => { if (cur === name) showTip(BAN[name]); }, name === 'menu' ? 900 : 650);
   if (SPOT[name] && !SEEN.has(name)) { SEEN.add(name); setTimeout(() => { if (cur === name) help(); }, 600); }
+  if (r.after) r.after();
   if (r.auto) TM = setTimeout(() => go(r.auto[0], r.auto[2], { replace: true }), r.auto[1]);
 }
 const val = id => { const f = $('#' + id, screen); return f ? f.value.trim() : ''; };
@@ -838,6 +846,7 @@ const BAN = {
   t1: 'Poné el nombre como lo conocen tus clientes. Lo podés cambiar cuando quieras.',
   t3: 'Después lo podés ajustar cuando quieras.',
   pedit: 'Si te cuesta escribir, tocá «Hablar» y decilo con tu voz.',
+  cRoute: 'Cada etapa te dice qué páginas de tu guía mirar.',
   fair: 'Podés mirar los requisitos antes de postularte. No te compromete a nada.',
 };
 const SPOT = {
