@@ -366,6 +366,7 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .frow .pl{width:72px;height:72px;font-size:34px;overflow:hidden}
 .frow.has .pl{background:#fff;border:2px solid var(--d)}
 .frow .pl img{width:100%;height:100%;object-fit:cover;display:block}
+.frow.is-logo .pl img{object-fit:contain;padding:6px}.frow .pl svg{width:34px;height:34px}.c-rows{display:flex;flex-direction:column;gap:14px}
 .cf-prev{display:flex;flex-direction:column;border:1px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;margin:0}
 .cf-photo{height:180px;background:var(--bg)}.cf-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .cf-brand{display:flex;align-items:center;justify-content:center;min-height:72px;padding:10px 16px;font-size:26px}.cf-brand img{max-height:52px;max-width:70%;object-fit:contain}
@@ -400,6 +401,8 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .gal-overlay.flash .cam-view::after{content:'';position:absolute;inset:0;background:#fff;animation:camflash .3s ease-out}
 @keyframes camflash{from{opacity:1}to{opacity:0}}
 .gal-cancel{margin:4px 5px 0 0}
+.gal-body .btn{margin-right:10px;width:calc(100% - 10px)}.gal-body .btn.sm.gal-ej{align-self:center;width:auto;margin:6px 5px 4px 0}
+.gal-sheet .gal-body{padding-left:12px}
 @media(prefers-reduced-motion:reduce){.gal-overlay,.gal-sheet,.cam-shot svg{transition:none}.gal-overlay.flash .cam-view::after{animation:none}}
 </style>
 </head>
@@ -495,7 +498,7 @@ const TIPS = {
   dash: 'Acá está todo lo de tu tienda. Si todavía no la armaste, tocá «Armar mi tienda».',
   pick: 'Tocá la foto que quieras y después «Usar esta foto».',
   cRoute: 'Cada etapa es un paso. Si una está cerrada, primero terminá la anterior.',
-  c1: 'Tocá cada recuadro para elegir una foto de tu celular. Primero tu producto estrella, después tu logo.',
+  c1: 'Tocá cada fila para sacar la foto o elegirla de tu galería. Primero tu producto estrella, después tu logo.',
   c2: 'Tocá cada foto de la lista y elegila de tu celular. Son 3 fotos.',
   _field: 'Escribí lo que te pide o tocá «Hablar». Después tocá el botón de abajo.',
   _def: 'Tocá el botón grande para seguir. Si te equivocás, tocá «Volver».',
@@ -664,7 +667,8 @@ const TF = 'feria';
 const F = () => S.c.fotos;
 /* recuadro para subir una foto de la carpeta: muestra la miniatura cuando ya hay una */
 const cSlot = (k, label, o = {}) => { const src = F()[k]; return `<button type="button" class="photobox t-${TF} ${src ? 'has' : ''} ${o.logo ? 'is-logo' : ''}" data-act="pickPhoto" data-arg="${k}">${src ? `<img class="pb-img" src="${src}" alt="">` : ic(o.icon || 'cam')}<span>${src ? `${label}: lista.<br>Tocá para cambiarla` : o.cta || 'Subir ' + label.toLowerCase()}</span></button>`; };
-R.c1 = () => { const est = F().producto_estrella, logo = F().logo || S.c.sinLogo; return { html: `${bar()}${prog(1, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 4 y 5 de tu guía</span></div>${hero('Mi tapa', 'Lleva la foto de tu producto estrella y tu logo.')}${cSlot('producto_estrella', 'Foto de tu producto estrella', { icon: 'star', cta: 'Subir la foto de tu producto estrella' })}${S.c.sinLogo && !F().logo ? `<button type="button" class="photobox t-${TF} has is-logo" data-act="pickPhoto" data-arg="logo">${ic('check')}<span>Seguís sin logo.<br>Tocá si querés subirlo</span></button>` : cSlot('logo', 'Tu logo', { logo: true, cta: 'Subir mi logo' })}${F().logo || S.c.sinLogo ? '' : `<button type="button" class="btn sm sec" style="align-self:flex-start" data-act="noLogo">No tengo logo</button>`}<div class="sp"></div>${btn(!est ? 'Falta tu producto estrella' : !logo ? 'Falta tu logo' : 'Seguir', 'cSave', { tone: TF, arg: 1, dis: !(est && logo) })}` }; };
+const cRow = (k, t, empty, o = {}) => { const src = F()[k], off = o.sinLogo && !src; return `<button type="button" class="frow ${src || off ? 'has' : ''} ${o.logo ? 'is-logo' : ''}" data-act="pickPhoto" data-arg="${k}"><span class="pl">${src ? `<img src="${src}" alt="">` : off ? ic('check') : '+'}</span><span><span class="ft">${t}</span><span class="fs">${src ? 'Lista · tocá para cambiarla' : off ? 'Seguís sin logo · tocá para subirlo' : empty}</span></span></button>`; };
+R.c1 = () => { const est = F().producto_estrella, logo = F().logo || S.c.sinLogo; return { html: `${bar()}${prog(1, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 4 y 5 de tu guía</span></div>${hero('Mi tapa', 'Tu producto estrella y tu logo.')}<div class="t-${TF} c-rows">${cRow('producto_estrella', 'Tu producto estrella', 'Tocá para sacar o elegir la foto')}${cRow('logo', 'Tu logo', 'Tocá para sacar o elegir la foto', { logo: true, sinLogo: S.c.sinLogo })}</div>${F().logo || S.c.sinLogo ? '' : `<button type="button" class="btn sm sec" style="align-self:flex-start" data-act="noLogo">No tengo logo</button>`}<div class="sp"></div>${btn(!est ? 'Falta tu producto estrella' : !logo ? 'Falta tu logo' : 'Seguir', 'cSave', { tone: TF, arg: 1, dis: !(est && logo) })}` }; };
 R.c2tips = () => ({ html: `${bar()}<div class="hint" role="note">${ic('info')}<span>Revisá la página 6 de tu guía</span></div><div>${eyebrow('Antes de empezar')}<h1 tabindex="-1" style="margin-top:6px">Consejos para tus fotos</h1></div><div class="carr t-feria">${['Limpiá la lente del celular con un trapito suave.', 'Buscá luz natural, cerca de una ventana. Sin flash.', 'Usá un fondo liso: una pared, una tela o una cartulina de un solo color.'].map((t, i) => `<div class="tipc"><b>${i + 1}</b>${t}</div>`).join('')}</div><p class="body muted">Deslizá para ver los 3 consejos →</p><div class="sp"></div>${btn('Empecemos', 'tipsGo', { tone: TF })}` });
 const PH = [['feria', 'Tus productos para la feria', 'Página 7 de tu guía'], ['detalle', 'Un detalle de cerca', 'Página 8 de tu guía'], ['manos', 'Tus manos trabajando', 'Página 9 de tu guía']];
 R.c2 = () => { const n = PH.filter(([k]) => F()[k]).length, T = PH.length; return { html: `${bar()}${prog(2, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 7 a 10 de tu guía</span></div>${hero('Mis fotos', `Subí las ${T} fotos que sacaste.`)}<div class="t-${TF}"><div class="prog" role="img" aria-label="${n} de ${T} fotos listas">${PH.map(([k]) => `<i class="${F()[k] ? 'on' : ''}"></i>`).join('')}</div><p class="body muted" style="margin-top:8px">${n} de ${T} fotos listas</p></div><div class="t-${TF}">${PH.map(([k, t, sb]) => `<button type="button" class="frow ${F()[k] ? 'has' : ''}" data-act="pickPhoto" data-arg="${k}"><span class="pl">${F()[k] ? `<img src="${F()[k]}" alt="">` : '+'}</span><span><span class="ft">${t}</span><span class="fs">${F()[k] ? 'Lista · tocá para cambiarla' : sb}</span></span></button>`).join('')}</div><div class="sp"></div>${btn(n === T ? 'Guardar etapa' : `Faltan ${T - n} ${T - n === 1 ? 'foto' : 'fotos'}`, 'cSave', { tone: TF, arg: 2, dis: n < T })}` }; };
@@ -688,28 +692,43 @@ const CLABEL = { pnew: 'la foto de tu producto', producto_estrella: 'la foto de 
 const C_KEYS = Object.keys(CAM);
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let galTrigger = null;
-function openGallery(key, tab = 'gal') {
+/* foto real: la cámara o la galería del celular (input file); las fotos de ejemplo quedan para los talleres */
+function openGallery(key, tab = 'real') {
   closeHelp(); closeGallery(true); galTrigger = key;
   const sel = key === 'pnew' ? S.pcImage : F()[key], o = document.createElement('div'); o.className = 'gal-overlay'; o.setAttribute('role', 'presentation');
-  const body = tab === 'cam'
-    ? `<div class="cam-view"><img src="${GAL[CAM[key]].src}" alt="${GAL[CAM[key]].alt}"><span class="cam-frame" aria-hidden="true"></span></div><button type="button" class="cam-shot" data-gact="shot" aria-label="Sacar la foto">${ic('cam')}<span>Sacar foto</span></button>`
-    : `<p class="body">Tocá la foto que querés usar.</p><div class="gal-grid">${GAL.map((g, i) => `<button type="button" class="gal-ph ${sel === g.src ? 'on' : ''}" data-gact="pick" data-i="${i}" aria-label="Foto ${i + 1}: ${g.alt}"${sel === g.src ? ' aria-current="true"' : ''}><img src="${g.src}" alt="">${sel === g.src ? `<span class="pick-chk">${ic('check')}</span>` : ''}</button>`).join('')}</div>`;
-  o.innerHTML = `<section class="gal-sheet t-${key === 'pnew' ? 'prodt' : TF}" role="dialog" aria-modal="true" aria-labelledby="gal-t"><div class="gal-top"><h2 id="gal-t">Elegí ${CLABEL[key] || 'una foto'}</h2></div><div class="gal-tabs" role="tablist" aria-label="De dónde sacás la foto"><button type="button" role="tab" data-gact="tab" data-tab="gal" aria-selected="${tab === 'gal'}">${ic('img')}Galería</button><button type="button" role="tab" data-gact="tab" data-tab="cam" aria-selected="${tab === 'cam'}">${ic('cam')}Cámara</button></div><div class="gal-body">${body}</div><button type="button" class="btn sec mini gal-cancel" data-gact="close">Cancelar</button></section>`;
+  const tone = key === 'pnew' ? 'prodt' : TF;
+  const body = tab === 'ej'
+    ? `<p class="body">Tocá la foto que querés usar.</p><div class="gal-grid">${GAL.map((g, i) => `<button type="button" class="gal-ph ${sel === g.src ? 'on' : ''}" data-gact="pick" data-i="${i}" aria-label="Foto ${i + 1}: ${g.alt}"${sel === g.src ? ' aria-current="true"' : ''}><img src="${g.src}" alt="">${sel === g.src ? `<span class="pick-chk">${ic('check')}</span>` : ''}</button>`).join('')}</div>`
+    : `<button type="button" class="btn t-${tone}" data-gact="cam">${ic('cam')}Sacar una foto</button><button type="button" class="btn sec" data-gact="file">${ic('img')}Elegir de mi galería</button><button type="button" class="btn sm sec gal-ej" data-gact="tab" data-tab="ej">Usar una foto de ejemplo</button><input type="file" accept="image/*" capture="environment" class="sr" tabindex="-1" aria-hidden="true" data-in="cam"><input type="file" accept="image/*" class="sr" tabindex="-1" aria-hidden="true" data-in="file">`;
+  o.innerHTML = `<section class="gal-sheet t-${tone}" role="dialog" aria-modal="true" aria-labelledby="gal-t"><div class="gal-top"><h2 id="gal-t">Elegí ${CLABEL[key] || 'una foto'}</h2></div><div class="gal-body">${body}</div><button type="button" class="btn sec mini gal-cancel" data-gact="${tab === 'ej' ? 'tab' : 'close'}" data-tab="real">${tab === 'ej' ? 'Volver' : 'Cancelar'}</button></section>`;
   phone.appendChild(o);
   o.addEventListener('click', e => {
     e.stopPropagation(); if (e.target === o) { closeGallery(); return; }
     const b = e.target.closest('[data-gact]'); if (!b) return; const a = b.dataset.gact;
     if (a === 'close') closeGallery();
-    else if (a === 'tab') { if (b.getAttribute('aria-selected') !== 'true') openGallery(key, b.dataset.tab); }
+    else if (a === 'tab') openGallery(key, b.dataset.tab);
+    else if (a === 'cam' || a === 'file') $(`[data-in="${a}"]`, o).click();
     else if (a === 'pick') { $$('.gal-ph', o).forEach(x => x.classList.remove('on')); b.classList.add('on'); b.insertAdjacentHTML('beforeend', `<span class="pick-chk">${ic('check')}</span>`); setTimeout(() => usePhoto(key, GAL[+b.dataset.i].src), RM() ? 0 : 280); }
-    else if (a === 'shot') { o.classList.add('flash'); setTimeout(() => usePhoto(key, GAL[CAM[key]].src), RM() ? 0 : 320); }
   });
+  $$('input[type=file]', o).forEach(inp => inp.addEventListener('change', () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    readPhoto(f, key === 'logo').then(src => usePhoto(key, src)).catch(() => showTip('No pudimos abrir esa foto. Probá con otra.', null, { err: true }));
+  }));
   o.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); closeGallery(); return; }
     if (e.key === 'Tab') { const it = $$('button:not([disabled])', o), f = it[0], l = it[it.length - 1]; if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); } }
   });
-  if (RM()) o.classList.add('in'); else requestAnimationFrame(() => o.classList.add('in'));
-  ($('[aria-selected="true"]', o) || $('button', o)).focus();
+  if (RM() || tab === 'ej') o.classList.add('in'); else requestAnimationFrame(() => o.classList.add('in'));
+  ($('.gal-ph.on', o) || $('button', o)).focus();
+}
+/* achica la foto (lado mayor 1400px) para que la app y el PDF no se pongan lentos */
+function readPhoto(file, keepPng) {
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const r = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(keepPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85)); };
+    im.onerror = () => { URL.revokeObjectURL(url); fail(); };
+    im.src = url;
+  });
 }
 function closeGallery(now) {
   const o = $('.gal-overlay', phone); if (!o) return;
@@ -828,7 +847,11 @@ function render(name, arg) {
   screen.innerHTML = withBanner(name, r.html); screen.style.background = r.bg || ''; screen.style.color = r.fg || '';
   { const nw = screen.dataset.k !== name && name !== 'splash' && name !== 'wel'; screen.classList.remove('enter'); if (nw) { void screen.offsetWidth; screen.classList.add('enter'); clearTimeout(screen._en); screen._en = setTimeout(() => screen.classList.remove('enter'), 900); } } screen.dataset.k = name; if (name === 'wel') $$('.up,.sub30', screen).forEach(el => { let i = 0; el.innerHTML = el.textContent.split(' ').map(w => `<span class="aw" style="--i:${i++}">${w}</span>`).join(' '); }); screen.scrollTop = 0; $('#jump').value = name;
   const h = $('h1[tabindex="-1"]', screen); if (h) h.focus({ preventScroll: true });
-  if (BAN[name]) BT = setTimeout(() => { if (cur === name) showTip(BAN[name]); }, name === 'menu' ? 900 : 650);
+  const notes = $$('.hint[role=note]', screen).map(n => { const t = $('span', n).innerHTML; n.parentNode.removeChild(n); return t; });
+  PAGE_NOTE = notes.join('<br>');
+  const tip = PAGE_NOTE || BAN[name];
+  const fresh = name !== LAST_K; LAST_K = name;   // al volver a dibujar la misma pantalla (p. ej. tras elegir una foto) no se repite
+  if (tip && fresh) BT = setTimeout(() => { if (cur === name) showTip(tip, null, { info: !!PAGE_NOTE }); }, name === 'menu' ? 900 : 650);
   if (SPOT[name] && !SEEN.has(name)) { SEEN.add(name); setTimeout(() => { if (cur === name) help(); }, 600); }
   if (r.after) r.after();
   if (r.auto) TM = setTimeout(() => go(r.auto[0], r.auto[2], { replace: true }), r.auto[1]);
@@ -857,6 +880,7 @@ const SPOT = {
   dash: () => S.open ? { sel: '.card.half:not([aria-disabled])', text: 'Desde acá manejás todo. Empezá por Ver tienda.' } : { sel: '.btn.t-tienda', text: 'Tocá acá para armar tu tienda en 6 pasos.' },
 };
 const SEEN = new Set();
+let PAGE_NOTE = '', LAST_K = null;
 const withBanner = (name, html) => {
   return html;   // los avisos ya no ocupan lugar en la pantalla: bajan desde arriba como ayuda (ver render)
   if (!BAN[name]) return html;
@@ -886,7 +910,7 @@ function showTip(text, cfg, o) {
     phone.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('in')));
   }
   const b = document.createElement('div'); b.className = 'spotb' + (o && o.err ? ' err' : ''); b.setAttribute('role', o && o.err ? 'alert' : 'status'); b.setAttribute('aria-live', o && o.err ? 'assertive' : 'polite');
-  b.innerHTML = `${ic('help')}<span>${text}</span><button type="button" aria-label="Cerrar ayuda" data-act="closeHelp">${ic('x')}</button>`;
+  b.innerHTML = `${ic(o && o.info ? 'info' : 'help')}<span>${text}</span><button type="button" aria-label="Cerrar ayuda" data-act="closeHelp">${ic('x')}</button>`;
   phone.appendChild(b); requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('in')));
   const dur = 7000 + String(text).replace(/<[^>]*>/g, '').length * 90;   // tiempo para leer sin apuro
   const arm = ms => { clearTimeout(HT); HT = setTimeout(hideTip, ms); };
@@ -898,7 +922,7 @@ function closeHelp() { clearTimeout(HT); clearTimeout(HOUT); $$('.tips, .spotl, 
 function help() {
   if ($('.spotb.in', phone)) { hideTip(); return; }
   const cfg = SPOT[cur] && SPOT[cur]();
-  const text = cfg ? cfg.text : (TIPS[cur] || (FIELD_SCREENS.includes(cur) ? TIPS._field : TIPS._def));
+  const base = cfg ? cfg.text : (TIPS[cur] || (FIELD_SCREENS.includes(cur) ? TIPS._field : TIPS._def)), text = PAGE_NOTE ? `${PAGE_NOTE}.<br>${base}` : base;
   showTip(text, cfg);
 }
 const pcKeep = () => { if (cur !== 'pnew') return; S.pcName = val('pcname'); S.pcPrice = val('pcprice'); S.pcDesc = val('pcdesc'); };
