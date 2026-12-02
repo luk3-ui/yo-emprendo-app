@@ -357,6 +357,10 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .pc-card-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}
 .pc-card-b h2{font-size:28px}
 .pc-card-price{font-size:30px;font-weight:700;color:#4846b3}
+/* barra fija con el botón principal */
+.cta-bar{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:12px;margin:0 -22px calc(-28px - env(safe-area-inset-bottom)) -32px;padding:14px 22px calc(18px + env(safe-area-inset-bottom)) 32px;background:var(--bg);border-top:1px solid var(--gris-c)}
+.cta-bar>.btn{margin-bottom:0}
+#screen:has(.cta-bar){scroll-padding-bottom:150px}
 /* carpeta: miniaturas de las fotos elegidas */
 .photobox{min-height:150px}
 .photobox span{line-height:1.25}
@@ -367,16 +371,19 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .frow.has .pl{background:#fff;border:2px solid var(--d)}
 .frow .pl img{width:100%;height:100%;object-fit:cover;display:block}
 .frow.is-logo .pl img{object-fit:contain;padding:6px}.frow .pl svg{width:34px;height:34px}.c-rows{display:flex;flex-direction:column;gap:14px}
-/* Mi tapa entra entera sin scroll: se ajusta al alto disponible */
-#screen[data-k=c1]{gap:clamp(8px,1.8cqh,18px);padding-top:clamp(14px,3cqh,26px);padding-bottom:clamp(14px,3cqh,28px)}
-#screen[data-k=c1] .bar .btn.sm{min-height:clamp(54px,7.4cqh,64px)}
-#screen[data-k=c1] h1{font-size:clamp(28px,4.2cqh,36px)}
-#screen[data-k=c1] .lead{font-size:clamp(18px,2.5cqh,22px);margin-top:4px!important}
-#screen[data-k=c1] .c-rows{gap:clamp(8px,1.6cqh,14px)}
-#screen[data-k=c1] .frow{min-height:clamp(72px,10cqh,88px);padding-top:8px;padding-bottom:8px}
-#screen[data-k=c1] .frow .pl{width:clamp(56px,8cqh,72px);height:clamp(56px,8cqh,72px)}
-#screen[data-k=c1] .btn.sm.sec[data-act=noLogo]{min-height:56px}
-#screen[data-k=c1]>.btn{min-height:clamp(88px,11.9cqh,104px);font-size:clamp(26px,3.7cqh,32px);margin-bottom:6px}
+/* pantallas de la carpeta que entran enteras sin scroll: se ajustan al alto disponible */
+#screen.fit{gap:clamp(8px,1.8cqh,18px);padding-top:clamp(14px,3cqh,26px);padding-bottom:clamp(14px,3cqh,28px)}
+#screen.fit .bar .btn.sm{min-height:clamp(54px,7.4cqh,64px)}
+#screen.fit h1{font-size:clamp(28px,4.2cqh,36px)}
+#screen.fit .lead{font-size:clamp(18px,2.5cqh,22px);margin-top:4px!important}
+#screen.fit .c-rows{gap:clamp(8px,1.6cqh,14px)}
+#screen.fit .prog+.body{margin-top:4px!important}
+#screen.fit textarea.field{min-height:clamp(110px,22cqh,190px)}
+#screen.fit .btn.sec[data-voice]{margin:6px 5px 4px 0}
+#screen.fit .frow{min-height:clamp(72px,10cqh,88px);padding-top:8px;padding-bottom:8px}
+#screen.fit .frow .pl{width:clamp(56px,8cqh,72px);height:clamp(56px,8cqh,72px)}
+#screen.fit .btn.sm.sec[data-act=noLogo]{min-height:56px}
+#screen.fit>.btn{min-height:clamp(88px,11.9cqh,104px);font-size:clamp(26px,3.7cqh,32px);margin-bottom:6px}
 .cf-prev{display:flex;flex-direction:column;border:1px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;margin:0}
 .cf-photo{height:180px;background:var(--bg)}.cf-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .cf-brand{display:flex;align-items:center;justify-content:center;min-height:72px;padding:10px 16px;font-size:26px}.cf-brand img{max-height:52px;max-width:70%;object-fit:contain}
@@ -678,12 +685,12 @@ const F = () => S.c.fotos;
 /* recuadro para subir una foto de la carpeta: muestra la miniatura cuando ya hay una */
 const cSlot = (k, label, o = {}) => { const src = F()[k]; return `<button type="button" class="photobox t-${TF} ${src ? 'has' : ''} ${o.logo ? 'is-logo' : ''}" data-act="pickPhoto" data-arg="${k}">${src ? `<img class="pb-img" src="${src}" alt="">` : ic(o.icon || 'cam')}<span>${src ? `${label}: lista.<br>Tocá para cambiarla` : o.cta || 'Subir ' + label.toLowerCase()}</span></button>`; };
 const cRow = (k, t, empty, o = {}) => { const src = F()[k], off = o.sinLogo && !src; return `<button type="button" class="frow ${src || off ? 'has' : ''} ${o.logo ? 'is-logo' : ''}" data-act="pickPhoto" data-arg="${k}"><span class="pl">${src ? `<img src="${src}" alt="">` : off ? ic('check') : '+'}</span><span><span class="ft">${t}</span><span class="fs">${src ? 'Lista · tocá para cambiarla' : off ? 'Seguís sin logo · tocá para subirlo' : empty}</span></span></button>`; };
-R.c1 = () => { const est = F().producto_estrella, logo = F().logo || S.c.sinLogo; return { html: `${bar()}${prog(1, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 4 y 5 de tu guía</span></div>${hero('Mi tapa', 'Tu producto estrella y tu logo.')}<div class="t-${TF} c-rows">${cRow('producto_estrella', 'Tu producto estrella', 'Tocá para sumar la foto')}${cRow('logo', 'Tu logo', 'Tocá para sumar tu logo', { logo: true, sinLogo: S.c.sinLogo })}</div>${F().logo || S.c.sinLogo ? '' : `<button type="button" class="btn sm sec" style="align-self:flex-start" data-act="noLogo">No tengo logo</button>`}<div class="sp"></div>${btn(!est ? 'Falta tu producto estrella' : !logo ? 'Falta tu logo' : 'Seguir', 'cSave', { tone: TF, arg: 1, dis: !(est && logo) })}` }; };
+R.c1 = () => { const est = F().producto_estrella, logo = F().logo || S.c.sinLogo; return { fit: true, html: `${bar()}${prog(1, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 4 y 5 de tu guía</span></div>${hero('Mi tapa', 'Tu producto estrella y tu logo.')}<div class="t-${TF} c-rows">${cRow('producto_estrella', 'Tu producto estrella', 'Tocá para sumar la foto')}${cRow('logo', 'Tu logo', 'Tocá para sumar tu logo', { logo: true, sinLogo: S.c.sinLogo })}</div>${F().logo || S.c.sinLogo ? '' : `<button type="button" class="btn sm sec" style="align-self:flex-start" data-act="noLogo">No tengo logo</button>`}<div class="sp"></div>${btn(!est ? 'Falta tu producto estrella' : !logo ? 'Falta tu logo' : 'Seguir', 'cSave', { tone: TF, arg: 1, dis: !(est && logo) })}` }; };
 R.c2tips = () => ({ html: `${bar()}<div class="hint" role="note">${ic('info')}<span>Revisá la página 6 de tu guía</span></div><div>${eyebrow('Antes de empezar')}<h1 tabindex="-1" style="margin-top:6px">Consejos para tus fotos</h1></div><div class="carr t-feria">${['Limpiá la lente del celular con un trapito suave.', 'Buscá luz natural, cerca de una ventana. Sin flash.', 'Usá un fondo liso: una pared, una tela o una cartulina de un solo color.'].map((t, i) => `<div class="tipc"><b>${i + 1}</b>${t}</div>`).join('')}</div><p class="body muted">Deslizá para ver los 3 consejos →</p><div class="sp"></div>${btn('Empecemos', 'tipsGo', { tone: TF })}` });
-const PH = [['feria', 'Tus productos para la feria', 'Página 7 de tu guía'], ['detalle', 'Un detalle de cerca', 'Página 8 de tu guía'], ['manos', 'Tus manos trabajando', 'Página 9 de tu guía']];
-R.c2 = () => { const n = PH.filter(([k]) => F()[k]).length, T = PH.length; return { html: `${bar()}${prog(2, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 7 a 10 de tu guía</span></div>${hero('Mis fotos', `Subí las ${T} fotos que sacaste.`)}<div class="t-${TF}"><div class="prog" role="img" aria-label="${n} de ${T} fotos listas">${PH.map(([k]) => `<i class="${F()[k] ? 'on' : ''}"></i>`).join('')}</div><p class="body muted" style="margin-top:8px">${n} de ${T} fotos listas</p></div><div class="t-${TF}">${PH.map(([k, t, sb]) => `<button type="button" class="frow ${F()[k] ? 'has' : ''}" data-act="pickPhoto" data-arg="${k}"><span class="pl">${F()[k] ? `<img src="${F()[k]}" alt="">` : '+'}</span><span><span class="ft">${t}</span><span class="fs">${F()[k] ? 'Lista · tocá para cambiarla' : sb}</span></span></button>`).join('')}</div><div class="sp"></div>${btn(n === T ? 'Guardar etapa' : `Faltan ${T - n} ${T - n === 1 ? 'foto' : 'fotos'}`, 'cSave', { tone: TF, arg: 2, dis: n < T })}` }; };
-R.c3 = () => ({ html: `${bar()}${prog(3, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 12 y 13 de tu guía</span></div>${hero('Cómo lo hago', 'Contá lo que hace especial tu forma de trabajar.')}${field('how', 'Cómo lo hago', { area: true, ph: `Ej: Cada pieza que hacemos en ${S.shop || 'mi marca'} se crea a partir de…`, v: S.how })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 3 })}` });
-R.c4 = () => ({ html: `${bar()}${prog(4, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 14 y 15 de tu guía</span></div>${hero('Mi historia', 'Contá cómo nació tu marca.')}${field('story', 'Mi historia', { area: true, ph: `Ej: ${S.shop || 'Mi marca'} nació en 2019, cuando…`, v: S.story })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 4 })}` });
+const PH = [['feria', 'Productos para la feria', 'Página 7 de tu guía'], ['detalle', 'Un detalle de cerca', 'Página 8 de tu guía'], ['manos', 'Tus manos trabajando', 'Página 9 de tu guía']];
+R.c2 = () => { const n = PH.filter(([k]) => F()[k]).length, T = PH.length; return { fit: true, html: `${bar()}${prog(2, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 7 a 10 de tu guía</span></div>${hero('Mis fotos', `${n} de ${T} fotos listas`)}<div class="t-${TF} c-rows">${PH.map(([k, t, sb]) => `<button type="button" class="frow ${F()[k] ? 'has' : ''}" data-act="pickPhoto" data-arg="${k}"><span class="pl">${F()[k] ? `<img src="${F()[k]}" alt="">` : '+'}</span><span><span class="ft">${t}</span><span class="fs">${F()[k] ? 'Lista · tocá para cambiarla' : sb}</span></span></button>`).join('')}</div><div class="sp"></div>${btn(n === T ? 'Guardar etapa' : `Faltan ${T - n} ${T - n === 1 ? 'foto' : 'fotos'}`, 'cSave', { tone: TF, arg: 2, dis: n < T })}` }; };
+R.c3 = () => ({ fit: true, html: `${bar()}${prog(3, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 12 y 13 de tu guía</span></div>${hero('Cómo lo hago', 'Contá lo que hace especial tu forma de trabajar.')}${field('how', 'Cómo lo hago', { area: true, ph: `Ej: Cada pieza que hacemos en ${S.shop || 'mi marca'} se crea a partir de…`, v: S.how })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 3 })}` });
+R.c4 = () => ({ fit: true, html: `${bar()}${prog(4, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 14 y 15 de tu guía</span></div>${hero('Mi historia', 'Contá cómo nació tu marca.')}${field('story', 'Mi historia', { area: true, ph: `Ej: ${S.shop || 'Mi marca'} nació en 2019, cuando…`, v: S.story })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 4 })}` });
 R.c5 = () => ({ html: `${bar()}${prog(5, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 16 y 17 de tu guía</span></div>${hero('Quién soy', 'Presentate con tus palabras.')}${field('who', 'Quién soy', { area: true, ph: 'Ej: Soy Marta y hago carteras de cuero desde 2019.', v: S.who })}<h2>Tus datos de contacto</h2><p class="body muted" style="margin-top:-10px">Van en la última página de tu carpeta.</p>${field('cnombre', 'Tu nombre', { ph: 'Ej: Marta Gómez', v: S.c.contacto.nombre, err: 'Escribí tu nombre.' })}${field('cwa', 'WhatsApp', { tel: true, v: S.c.contacto.whatsapp || S.phone, voice: false })}${field('cig', 'Instagram (si tenés)', { ph: 'Ej: @mora.cueros', v: S.c.contacto.instagram, voice: false })}${field('cciudad', 'Ciudad', { ph: 'Ej: Santa Fe', v: S.c.contacto.ciudad })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 5 })}` });
 R.cFin = () => { const est = F().producto_estrella, logo = F().logo; return { html: `${bar()}<div class="card t-exito" style="pointer-events:none;min-height:150px">${ic('check')}¡Tu carpeta está lista!<small>La ven los organizadores al inscribirte.</small></div><figure class="cf-prev" aria-label="Así se ve la tapa de tu carpeta"><div class="cf-photo">${est ? `<img src="${est}" alt="Tu producto estrella">` : ''}</div><div class="cf-brand">${logo ? `<img src="${logo}" alt="Tu logo">` : `<b>${esc(S.shop || 'Mi marca')}</b>`}</div><figcaption>Así se ve la tapa</figcaption></figure>${btn('Descargar mi carpeta', 'download', { tone: TF, icon: 'dl', keep: true })}${btn('Inscribirme a una feria', 'toFerias', { tone: 'exito' })}${btn('Cambiar algo', 'toCarpeta', { sec: true, cls: 'mini' })}` }; };
 
@@ -850,12 +857,23 @@ const NAMES = { splash: 'Inicio (logo)', wel: 'Bienvenida', login: 'Inicio de se
 function go(name, arg, o = {}) { if (cur && !o.replace && !(R[cur]().transient)) H.push([cur, curArg]); render(name, arg); }
 function back() { const p = H.pop(); if (p) render(p[0], p[1]); else render('menu'); }
 function home(name, arg) { H = []; if (name !== 'menu') H.push(['menu', null]); render(name, arg); }
+/* si la pantalla no entra, los botones del final quedan fijos abajo: nunca hay que bajar para tocarlos */
+const NO_CTA = ['splash', 'wel'], ROUTES = ['cRoute', 'tRoute'];   // en los recorridos de etapas el botón queda fijo solo cuando ya se puede tocar
+function ctaBar() {
+  const old = $(':scope > .cta-bar', screen); if (old) { old.replaceWith(...old.children); }
+  if (NO_CTA.includes(cur) || screen.scrollHeight <= screen.clientHeight + 2) return;
+  const kids = [...screen.children], tail = [];
+  for (let i = kids.length - 1; i >= 0 && kids[i].matches('.btn:not(.sm)'); i--) tail.unshift(kids[i]);
+  if (!tail.length || (ROUTES.includes(cur) && tail.every(b => b.disabled))) return;
+  const bar = document.createElement('div'); bar.className = 'cta-bar'; tail[0].before(bar); tail.forEach(t => bar.appendChild(t));
+}
+window.addEventListener('resize', () => { if (cur) ctaBar(); });
 function render(name, arg) {
   clearTimeout(TM); clearTimeout(BT); closeHelp();
   cur = name; curArg = arg;
   const r = R[name](arg);
   screen.innerHTML = withBanner(name, r.html); screen.style.background = r.bg || ''; screen.style.color = r.fg || '';
-  { const nw = screen.dataset.k !== name && name !== 'splash' && name !== 'wel'; screen.classList.remove('enter'); if (nw) { void screen.offsetWidth; screen.classList.add('enter'); clearTimeout(screen._en); screen._en = setTimeout(() => screen.classList.remove('enter'), 900); } } screen.dataset.k = name; if (name === 'wel') $$('.up,.sub30', screen).forEach(el => { let i = 0; el.innerHTML = el.textContent.split(' ').map(w => `<span class="aw" style="--i:${i++}">${w}</span>`).join(' '); }); screen.scrollTop = 0; $('#jump').value = name;
+  { const nw = screen.dataset.k !== name && name !== 'splash' && name !== 'wel'; screen.classList.remove('enter'); if (nw) { void screen.offsetWidth; screen.classList.add('enter'); clearTimeout(screen._en); screen._en = setTimeout(() => screen.classList.remove('enter'), 900); } } screen.dataset.k = name; screen.classList.toggle('fit', !!r.fit); ctaBar(); setTimeout(() => { if (cur === name) ctaBar(); }, 450); if (name === 'wel') $$('.up,.sub30', screen).forEach(el => { let i = 0; el.innerHTML = el.textContent.split(' ').map(w => `<span class="aw" style="--i:${i++}">${w}</span>`).join(' '); }); screen.scrollTop = 0; $('#jump').value = name;
   const h = $('h1[tabindex="-1"]', screen); if (h) h.focus({ preventScroll: true });
   const notes = $$('.hint[role=note]', screen).map(n => { const t = $('span', n).innerHTML; n.parentNode.removeChild(n); return t; });
   PAGE_NOTE = notes.join('<br>');
