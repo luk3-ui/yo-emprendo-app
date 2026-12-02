@@ -328,6 +328,30 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .cart-total{display:flex;justify-content:space-between;align-items:baseline;padding:16px 4px 0;border-top:2px solid var(--ink);font-size:22px;font-weight:700}.cart-total b{font-size:30px;color:#4846b3}
 .store-actions .btn.cart-btn{min-height:64px;font-size:22px}
 .etapas-listas{display:flex;align-items:center;gap:8px;color:#15803d;margin-top:6px}.etapas-listas svg{width:24px;height:24px}
+/* cargar producto: foto elegida, botón X en los campos, voz escuchando y tarjeta de revisión */
+.pc-photo{flex:none;position:relative;height:220px;border:2px solid #1e40af;border-radius:20px;overflow:hidden;background:#fff}
+.pc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-ok{position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:#15803d;color:#fff;border:3px solid #fff;display:grid;place-items:center}
+.pc-ok svg{width:30px;height:30px;stroke-width:2.6}
+.btn.sec.pc-change{margin-top:-4px}
+.inwrap{position:relative;flex:1;min-width:0}
+.inwrap .field{padding-right:76px}
+.fld-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#101010;background:#fafaf9;border:1px solid #c4c4c4}
+.inwrap.is-area .fld-x{top:10px;transform:none}
+.fld-x:hover{background:#ececec}
+.fld-x svg{width:28px;height:28px;stroke-width:2.2}
+.inwrap:has(.field:placeholder-shown) .fld-x{display:none}
+.btn.sec[data-voice].is-listening{border:2px solid #101010;background:#fff}
+.btn[data-voice].is-listening svg{animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.88)}}
+@media(prefers-reduced-motion:reduce){.btn[data-voice].is-listening svg{animation:none}}
+.pc-card{display:flex;flex-direction:column;border:2px solid #101010;border-radius:18px;overflow:hidden;background:#fff}
+.pc-card-img{flex:none;overflow:hidden;height:220px;background:#c3d3f6;color:#1e40af;display:grid;place-items:center}
+.pc-card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-card-img svg{width:56px;height:56px}
+.pc-card-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}
+.pc-card-b h2{font-size:28px}
+.pc-card-price{font-size:30px;font-weight:700;color:#4846b3}
 /* carpeta: miniaturas de las fotos elegidas */
 .photobox{min-height:150px}
 .photobox span{line-height:1.25}
@@ -451,7 +475,7 @@ function reset() {
     nextId: 5, pf: 'todos', prod: 1, editing: null, pdraft: null,
     orders: [{ id: 1, who: 'María G.', first: 'María', what: '2 × Mini Bag', total: 9000, st: 'Nuevo' }, { id: 2, who: 'Carlos P.', first: 'Carlos', what: '1 × Yerbera y azucarera', total: 12000, st: 'Para entregar' }, { id: 3, who: 'Lucía F.', first: 'Lucía', what: '3 × Cartera baguette', total: 9600, st: 'Entregado' }],
     of: 'todos', order: 1,
-    cDone: new Set(), intro: false, c: { fotos: {}, sinLogo: false, contacto: { nombre: '', whatsapp: '', instagram: '', ciudad: '' } }, dif: new Set(), how: '', story: '', who: '', tDone: new Set(), tipsSeen: false, shareKind: 'tienda', shareProd: 1, contact: null, notice: '', pcText: '', pcPhoto: false,
+    cDone: new Set(), intro: false, c: { fotos: {}, sinLogo: false, contacto: { nombre: '', whatsapp: '', instagram: '', ciudad: '' } }, dif: new Set(), how: '', story: '', who: '', tDone: new Set(), tipsSeen: false, shareKind: 'tienda', shareProd: 1, contact: null, notice: '', pcName: '', pcPrice: '', pcDesc: '', pcPhoto: false,
     cart: [], viewProd: 1, qty: 1,
     picked: null, pickFor: null, share: 'wa', where: 'persona', enrolled: false, fair: 1,
   };
@@ -489,7 +513,8 @@ const btn = (label, act, o = {}) => `<button type="button" class="btn ${o.sec ? 
 const field = (id, label, o = {}) => {
   const inp = o.area ? `<textarea id="${id}" class="field${o.compact ? ' cmp' : ''}" placeholder="${esc(o.ph || '')}" ${o.max ? `maxlength="${o.max}"` : ''}>${esc(o.v || '')}</textarea>`
     : `<input id="${id}" class="field" ${o.tel ? 'type="tel" inputmode="numeric"' : o.num ? 'type="text" inputmode="numeric"' : 'type="text"'} placeholder="${esc(o.ph || '')}" value="${esc(o.v || '')}" autocomplete="off">`;
-  return `<div class="fld"><label class="label" for="${id}">${label}</label>${o.pre ? `<div class="pre"><b>$</b>${inp}</div>` : inp}${o.voice === false ? '' : `<button type="button" class="btn sec" data-voice="${id}">${ic('mic')}<span data-vl>Hablar</span></button>`}<div class="hint warn hidden" data-hint="${id}">${ic('info')}<span>${o.err || 'Completá este dato para seguir.'}</span></div></div>`;
+  const box = o.clear ? `<div class="inwrap${o.area ? ' is-area' : ''}">${inp}<button type="button" class="fld-x" data-clear="${id}" aria-label="Borrar ${esc(o.clear)}">${ic('x')}</button></div>` : inp;
+  return `<div class="fld"><label class="label" for="${id}">${label}</label>${o.pre ? `<div class="pre"><b>$</b>${box}</div>` : box}${o.voice === false ? '' : `<button type="button" class="btn sec" data-voice="${id}">${ic('mic')}<span data-vl>Hablar</span></button>`}<div class="hint warn hidden" data-hint="${id}">${ic('info')}<span>${o.err || 'Completá este dato para seguir.'}</span></div></div>`;
 };
 const opt = (label, pressed, arg, o = {}) => `<button type="button" class="opt ${o.radio ? 'radio' : ''}" data-opt="${arg}" aria-pressed="${!!pressed}"><span class="box">${ic('check')}</span><span>${label}</span></button>`;
 const hero = (title, sub) => `<div><h1 tabindex="-1">${title}</h1>${sub ? `<p class="lead muted" style="margin-top:10px">${sub}</p>` : ''}</div>`;
@@ -594,7 +619,11 @@ R.prods = () => {
 };
 R.prodDetail = () => { const p = prod(S.prod); return { html: `${bar()}<div class="photobox has t-prodt" style="pointer-events:none;min-height:190px">${p.image ? `<img class="product-detail-photo" src="${p.image}" alt="Foto de ${esc(p.name)}"${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : ic('img')}</div><div><span class="tag ${p.hidden ? 'gray' : 'ok'}">${p.hidden ? 'Oculto' : 'Visible'}</span><h1 tabindex="-1" style="margin-top:8px">${esc(p.name)}</h1><p class="lead" style="margin-top:6px"><b>${fmt(p.price)}</b></p><p class="body muted" style="margin-top:6px">${esc(p.desc || 'Sin descripción.')}</p></div><div class="sp"></div>${btn('Editar producto', 'editProd', { tone: 'prodt', icon: 'pen', arg: p.id })}${btn(p.hidden ? 'Mostrar en la tienda' : 'Ocultar de la tienda', 'toggleProd', { sec: true, icon: p.hidden ? 'eye' : 'eyeoff', arg: p.id })}${btn('Eliminar producto', 'askDel', { tone: 'peligro', cls: 'mini', icon: 'trash' })}` }; };
 R.pdel = () => { const p = prod(S.prod); return { html: `${bar()}${hero('¿Eliminar este producto?', `«${esc(p.name)}» se va a borrar de tu tienda.`)}<div class="sp"></div>${btn('Sí, eliminar', 'doDel', { tone: 'peligro', arg: p.id })}${btn('No, dejarlo', 'back', { sec: true })}` }; };
-R.pnew = () => ({ html: `${bar()}${hero('Paso 1: Cargá tu producto')}<button type="button" class="photobox t-prodt ${S.pcPhoto ? 'has' : ''}" data-act="pickPhoto" data-arg="pnew">${S.pcPhoto ? (S.pcImage ? `<img class="pb-img" src="${S.pcImage}" alt="Foto elegida">` : ic('check')) + 'Foto lista. Tocá para cambiarla' : ic('cam') + 'Tocar para sacar o subir una foto'}</button><div><p class="label">Podés contar:</p><ul class="bul"><li>• Nombre del producto</li><li>• Precio en pesos</li><li>• Descripción: qué es y para qué sirve</li></ul></div>${field('ptext', '<span class="sr">Contanos sobre tu producto</span>', { area: true, ph: 'Contanos sobre tu producto', v: S.pcText, err: 'Contanos algo de tu producto: el nombre y el precio, por ejemplo.' })}<div class="sp"></div>${btn('Guardar y seguir', 'pcSave', { tone: 'prodt' })}` });
+R.pnew = () => ({ html: `${bar()}${hero('Paso 1: Cargá tu producto')}${S.pcPhoto && S.pcImage
+    ? `<figure class="pc-photo"><img src="${S.pcImage}" alt="Foto de tu producto"><span class="pc-ok" role="img" aria-label="Foto lista">${ic('check')}</span></figure>${btn('Cambiar foto', 'pickPhoto', { sec: true, arg: 'pnew', icon: 'cam', keep: true, cls: 'pc-change' })}`
+    : `<button type="button" class="photobox t-prodt" data-act="pickPhoto" data-arg="pnew">${ic('cam')}Tocar para sacar o subir una foto</button>`}${field('pcname', 'Nombre del producto', { ph: 'Ej: Mini Bag', v: S.pcName, clear: 'el nombre', err: 'Escribí el nombre de tu producto.' })}${field('pcprice', 'Precio en pesos', { num: true, pre: true, ph: 'Ej: 4500', v: S.pcPrice, clear: 'el precio', err: 'Escribí el precio con números.' })}${field('pcdesc', 'Descripción (opcional)', { area: true, ph: 'Ej: Cartera artesanal para acompañarte todos los días.', v: S.pcDesc, clear: 'la descripción', err: '' })}<div class="sp"></div>${btn('Ver cómo queda', 'pcReview', { tone: 'prodt' })}` });
+/* revisión antes de guardar: la tarjeta como la ve la clientela en la tienda */
+R.pprev = () => ({ html: `${bar()}${hero('Así se ve en tu tienda', 'Revisá que esté todo bien antes de guardar.')}<article class="pc-card" aria-label="Vista previa de ${esc(S.pcName)}"><div class="pc-card-img">${S.pcImage ? `<img src="${S.pcImage}" alt="Foto de ${esc(S.pcName)}">` : ic('img')}</div><div class="pc-card-b"><h2>${esc(S.pcName)}</h2><p class="pc-card-price">${fmt(+digits(S.pcPrice))}</p>${S.pcDesc ? `<p class="body">${esc(S.pcDesc)}</p>` : '<p class="body muted">Sin descripción.</p>'}</div></article><div class="sp"></div>${btn('Guardar producto', 'pcSave', { tone: 'prodt' })}${btn('Seguir editando', 'back', { sec: true })}` });
 R.pedit = () => { const d = S.pdraft; return { html: `${bar()}${hero(S.editing === 'new' ? 'Producto nuevo' : 'Cambiar datos')}<button type="button" class="photobox t-prodt ${d.photo ? 'has' : ''}" data-act="pickPhoto" data-arg="pedit" style="min-height:120px">${d.photo ? (d.image ? `<img class="pb-img" src="${d.image}" alt="Foto del producto">` : ic('check')) + 'Foto lista · tocá para cambiarla' : ic('cam') + 'Sumar una foto'}</button>${field('pname', 'Nombre', { v: d.name, ph: 'Ej: Mini Bag' })}${field('pprice', 'Precio', { num: true, pre: true, v: d.price, ph: 'Ej: 4500', voice: false, err: 'Escribí el precio con números.' })}${field('pdesc', 'Descripción (opcional)', { area: true, v: d.desc, ph: 'Ej: Cartera artesanal, ideal para llevar lo esencial todos los días.', err: '' })}<div class="sp"></div>${btn('Guardar', 'pSave', { tone: 'exito' })}` }; };
 
 /* pedidos */
@@ -647,18 +676,18 @@ const GAL = [
   { src: 'images/mora-logo.png', alt: 'Logo de Mora en letras negras' },
 ];
 /* lo que "ve" la cámara simulada para cada foto que se pide */
-const CAM = { producto_estrella: 0, logo: 5, feria: 1, detalle: 2, manos: 3 };
-const CLABEL = { producto_estrella: 'la foto de tu producto estrella', logo: 'tu logo', feria: 'la foto de tus productos', detalle: 'la foto del detalle', manos: 'la foto de tus manos' };
+const CAM = { pnew: 0, producto_estrella: 0, logo: 5, feria: 1, detalle: 2, manos: 3 };
+const CLABEL = { pnew: 'la foto de tu producto', producto_estrella: 'la foto de tu producto estrella', logo: 'tu logo', feria: 'la foto de tus productos', detalle: 'la foto del detalle', manos: 'la foto de tus manos' };
 const C_KEYS = Object.keys(CAM);
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let galTrigger = null;
 function openGallery(key, tab = 'gal') {
   closeHelp(); closeGallery(true); galTrigger = key;
-  const sel = F()[key], o = document.createElement('div'); o.className = 'gal-overlay'; o.setAttribute('role', 'presentation');
+  const sel = key === 'pnew' ? S.pcImage : F()[key], o = document.createElement('div'); o.className = 'gal-overlay'; o.setAttribute('role', 'presentation');
   const body = tab === 'cam'
     ? `<div class="cam-view"><img src="${GAL[CAM[key]].src}" alt="${GAL[CAM[key]].alt}"><span class="cam-frame" aria-hidden="true"></span></div><button type="button" class="cam-shot" data-gact="shot" aria-label="Sacar la foto">${ic('cam')}<span>Sacar foto</span></button>`
     : `<p class="body">Tocá la foto que querés usar.</p><div class="gal-grid">${GAL.map((g, i) => `<button type="button" class="gal-ph ${sel === g.src ? 'on' : ''}" data-gact="pick" data-i="${i}" aria-label="Foto ${i + 1}: ${g.alt}"${sel === g.src ? ' aria-current="true"' : ''}><img src="${g.src}" alt="">${sel === g.src ? `<span class="pick-chk">${ic('check')}</span>` : ''}</button>`).join('')}</div>`;
-  o.innerHTML = `<section class="gal-sheet t-${TF}" role="dialog" aria-modal="true" aria-labelledby="gal-t"><div class="gal-top"><h2 id="gal-t">Elegí ${CLABEL[key] || 'una foto'}</h2></div><div class="gal-tabs" role="tablist" aria-label="De dónde sacás la foto"><button type="button" role="tab" data-gact="tab" data-tab="gal" aria-selected="${tab === 'gal'}">${ic('img')}Galería</button><button type="button" role="tab" data-gact="tab" data-tab="cam" aria-selected="${tab === 'cam'}">${ic('cam')}Cámara</button></div><div class="gal-body">${body}</div><button type="button" class="btn sec mini gal-cancel" data-gact="close">Cancelar</button></section>`;
+  o.innerHTML = `<section class="gal-sheet t-${key === 'pnew' ? 'prodt' : TF}" role="dialog" aria-modal="true" aria-labelledby="gal-t"><div class="gal-top"><h2 id="gal-t">Elegí ${CLABEL[key] || 'una foto'}</h2></div><div class="gal-tabs" role="tablist" aria-label="De dónde sacás la foto"><button type="button" role="tab" data-gact="tab" data-tab="gal" aria-selected="${tab === 'gal'}">${ic('img')}Galería</button><button type="button" role="tab" data-gact="tab" data-tab="cam" aria-selected="${tab === 'cam'}">${ic('cam')}Cámara</button></div><div class="gal-body">${body}</div><button type="button" class="btn sec mini gal-cancel" data-gact="close">Cancelar</button></section>`;
   phone.appendChild(o);
   o.addEventListener('click', e => {
     e.stopPropagation(); if (e.target === o) { closeGallery(); return; }
@@ -682,7 +711,7 @@ function closeGallery(now) {
 }
 /* la foto elegida queda guardada en el estado (S.c.fotos[clave] = ruta) y se ve como miniatura */
 function usePhoto(key, src) {
-  S.c.fotos[key] = src; if (key === 'logo') S.c.sinLogo = false;
+  if (key === 'pnew') { S.pcPhoto = true; S.pcImage = src; } else { S.c.fotos[key] = src; if (key === 'logo') S.c.sinLogo = false; }
   closeGallery(true); render(cur);
   const t = $(`[data-act="pickPhoto"][data-arg="${key}"]`, screen); if (t) t.focus();
   toast('Foto lista.');
@@ -781,7 +810,7 @@ R.pick = () => { const forProd = ['pedit', 'prod', 'pnew'].includes(S.pickFor); 
 R.links = () => ({ html: `${bar({ noBack: true })}${hero('Links de la guía física', 'Cada QR de la guía abre un paso.')}<div class="qr"><p class="label">Tienda</p>${[1, 2, 3, 4, 5, 6].map(n => `<code>?paso=tienda-${n}</code>`).join('')}<p class="label" style="margin-top:6px">Carpeta</p>${[1, 2, 3, 4, 5, 6].map(n => `<code>?paso=carpeta-${n}</code>`).join('')}</div>${btn('Ir al inicio', 'toMenu', { tone: 'tienda' })}` });
 
 /* ---------- router ---------- */
-const NAMES = { splash: 'Inicio (logo)', wel: 'Bienvenida', login: 'Inicio de sesión', onb: 'Onboarding · tu emprendimiento', menu: 'Menú principal', clientes: 'Contactar cliente', cliente: 'Cliente', t1: 'Tienda 1 · Mis productos', t2: 'Tienda 2 · Mis fotos', t3: 'Tienda 3 · Mis precios', t4: 'Tienda 4 · Mis descripciones', t5: 'Tienda 5 · Mis pedidos', t6: 'Tienda 6 · Mis datos de contacto', t7: 'Tienda · ¡Abierta!', dash: 'Mi tienda · panel', shop: 'Ver tienda', about: 'Ver tienda · sobre el emprendimiento', shopProd: 'Ver tienda · ficha de producto', cart: 'Ver tienda · carrito', buyOk: 'Ver tienda · pedido listo', share: 'Compartir tienda', shareWa: 'Compartir por WhatsApp', shareIg: 'Compartir por Instagram', shareOk: 'Compartido', shareHome: 'Así ven tu tienda', pickProd: 'Compartir producto · elegir', shareWhere: 'Compartir · dónde mostrar', shareView: 'Compartir · vista previa', waPick: 'WhatsApp simulado', waStatus: 'WhatsApp · Estado', shareAsk: '¿Pudiste compartir?', shareFail: 'No se pudo compartir', pnew: 'Cargar producto', tRoute: 'Armá tu tienda · pasos', prods: 'Productos', prodDetail: 'Producto', pdel: 'Eliminar producto', pedit: 'Producto (editar/nuevo)', orders: 'Pedidos', order: 'Pedido', ferias: 'Ferias', fair: 'Feria', cIntro: 'Carpeta · intro', cRoute: 'Carpeta · etapas', c1: 'Carpeta 1 · Mi tapa', c2tips: 'Carpeta 2 · Consejos de fotos', c2: 'Carpeta 2 · Mis fotos', c3: 'Carpeta 3 · Cómo lo hago', c4: 'Carpeta 4 · Mi historia', c5: 'Carpeta 5 · Quién soy', cFin: 'Carpeta · Lista', enroll: 'Inscripción', enrolled: 'Inscripción enviada', pick: 'Elegir foto', links: 'Links de la guía' };
+const NAMES = { splash: 'Inicio (logo)', wel: 'Bienvenida', login: 'Inicio de sesión', onb: 'Onboarding · tu emprendimiento', menu: 'Menú principal', clientes: 'Contactar cliente', cliente: 'Cliente', t1: 'Tienda 1 · Mis productos', t2: 'Tienda 2 · Mis fotos', t3: 'Tienda 3 · Mis precios', t4: 'Tienda 4 · Mis descripciones', t5: 'Tienda 5 · Mis pedidos', t6: 'Tienda 6 · Mis datos de contacto', t7: 'Tienda · ¡Abierta!', dash: 'Mi tienda · panel', shop: 'Ver tienda', about: 'Ver tienda · sobre el emprendimiento', shopProd: 'Ver tienda · ficha de producto', cart: 'Ver tienda · carrito', buyOk: 'Ver tienda · pedido listo', share: 'Compartir tienda', shareWa: 'Compartir por WhatsApp', shareIg: 'Compartir por Instagram', shareOk: 'Compartido', shareHome: 'Así ven tu tienda', pickProd: 'Compartir producto · elegir', shareWhere: 'Compartir · dónde mostrar', shareView: 'Compartir · vista previa', waPick: 'WhatsApp simulado', waStatus: 'WhatsApp · Estado', shareAsk: '¿Pudiste compartir?', shareFail: 'No se pudo compartir', pnew: 'Cargar producto', pprev: 'Cargar producto · revisión', tRoute: 'Armá tu tienda · pasos', prods: 'Productos', prodDetail: 'Producto', pdel: 'Eliminar producto', pedit: 'Producto (editar/nuevo)', orders: 'Pedidos', order: 'Pedido', ferias: 'Ferias', fair: 'Feria', cIntro: 'Carpeta · intro', cRoute: 'Carpeta · etapas', c1: 'Carpeta 1 · Mi tapa', c2tips: 'Carpeta 2 · Consejos de fotos', c2: 'Carpeta 2 · Mis fotos', c3: 'Carpeta 3 · Cómo lo hago', c4: 'Carpeta 4 · Mi historia', c5: 'Carpeta 5 · Quién soy', cFin: 'Carpeta · Lista', enroll: 'Inscripción', enrolled: 'Inscripción enviada', pick: 'Elegir foto', links: 'Links de la guía' };
 function go(name, arg, o = {}) { if (cur && !o.replace && !(R[cur]().transient)) H.push([cur, curArg]); render(name, arg); }
 function back() { const p = H.pop(); if (p) render(p[0], p[1]); else render('menu'); }
 function home(name, arg) { H = []; if (name !== 'menu') H.push(['menu', null]); render(name, arg); }
@@ -863,9 +892,11 @@ function help() {
   const text = cfg ? cfg.text : (TIPS[cur] || (FIELD_SCREENS.includes(cur) ? TIPS._field : TIPS._def));
   showTip(text, cfg);
 }
+const pcKeep = () => { if (cur !== 'pnew') return; S.pcName = val('pcname'); S.pcPrice = val('pcprice'); S.pcDesc = val('pcdesc'); };
 function voice(btn) {
-  const lab = $('[data-vl]', btn), old = lab.textContent, f = $('#' + btn.dataset.voice, screen); lab.textContent = 'Escuchando…';
-  setTimeout(() => { if (f) { const ej = (f.placeholder || '').replace(/^Ej:\s*/, ''); f.value = f.inputMode === 'numeric' ? '4500' : ej || 'Sabores de Casa'; } lab.textContent = old; toast('Voz simulada: es un prototipo.'); }, 1100);
+  if (btn.classList.contains('is-listening')) return;
+  const lab = $('[data-vl]', btn), old = lab.textContent, f = $('#' + btn.dataset.voice, screen); lab.textContent = 'Escuchando…'; btn.classList.add('is-listening'); btn.setAttribute('aria-pressed', 'true');
+  setTimeout(() => { btn.classList.remove('is-listening'); btn.removeAttribute('aria-pressed'); if (f) { const ej = (f.placeholder || '').replace(/^Ej:\s*/, ''); f.value = f.inputMode === 'numeric' ? '4500' : ej || 'Sabores de Casa'; } lab.textContent = old; toast('Voz simulada: es un prototipo.'); }, 1100);
 }
 const saveDraftFromScreen = () => {
   const m = { shop: 'shop', wa: 'wa', pname: 'name', pprice: 'price', pdesc: 'desc' };
@@ -898,7 +929,7 @@ const ACT = {
     if (a === 6) { if (!need('wa', 8)) return; S.draft.wa = val('wa'); S.draft.shop = S.shop; S.prods.unshift({ id: S.nextId++, name: S.draft.name, price: S.draft.price, desc: S.draft.desc, hidden: false, photo: 't-tienda', image: S.draft.image || null }); S.open = true; }
     S.tDone.add(a); H = [['menu', null], ['dash', null]]; if (a === 6) render('t7'); else { render('tRoute'); toast(`Paso ${a} listo.`); }
   },
-  pickPhoto(a) { if (C_KEYS.includes(a)) { openGallery(a); return; } S.pickFor = a; S.picked = null; if (cur === 't2') S.draft.name = val('pname') || S.draft.name; if (cur === 'pnew') S.pcText = val('ptext'); if (cur === 'pedit') { S.pdraft.name = val('pname'); S.pdraft.price = val('pprice'); S.pdraft.desc = val('pdesc'); } go('pick'); },
+  pickPhoto(a) { if (a === 'pnew') pcKeep(); if (C_KEYS.includes(a)) { openGallery(a); return; } S.pickFor = a; S.picked = null; if (cur === 't2') S.draft.name = val('pname') || S.draft.name; if (cur === 'pedit') { S.pdraft.name = val('pname'); S.pdraft.price = val('pprice'); S.pdraft.desc = val('pdesc'); } go('pick'); },
   pickUse() {
     const a = S.pickFor; if (S.picked === null) return;
     const img = (PICS[S.picked] || {}).src || null;
@@ -943,8 +974,14 @@ const ACT = {
   toggleProd(a) { const p = prod(a); p.hidden = !p.hidden; render('prodDetail'); toast(p.hidden ? 'Ahora no se ve en tu tienda.' : 'Ahora se ve en tu tienda.'); },
   askDel() { go('pdel'); },
   doDel(a) { S.prods = S.prods.filter(p => p.id !== +a); H = [['menu', null], ['dash', null]]; render('prods'); toast('Eliminamos el producto.'); },
-  newProd() { S.pcText = ''; S.pcPhoto = false; S.pcImage = null; go('pnew'); },
-  pcSave() { const t = val('ptext'); if (!/\d/.test(t)) { $('[data-hint=ptext]', screen).classList.remove('hidden'); $('#ptext', screen).focus(); return; } if (!S.pcPhoto) { S.pcText = t; showTip('No pudimos guardar tu foto. Revisá que se vea bien y probá de nuevo.', null, { err: true }); return; } const m = t.match(/\$?\s*(\d[\d.]*)/), price = +digits(m[1]), name = t.split(/[,.$]/)[0].trim().slice(0, 40) || 'Producto nuevo'; S.prods.unshift({ id: S.nextId++, name, price, desc: t, hidden: false, photo: 't-tienda', image: S.pcImage || null }); S.pf = 'todos'; H = [['menu', null], ['dash', null]]; S.notice = 'Listo. Guardamos los cambios.'; render('prods'); },
+  newProd() { S.pcName = ''; S.pcPrice = ''; S.pcDesc = ''; S.pcPhoto = false; S.pcImage = null; go('pnew'); },
+  pcReview() {
+    pcKeep();
+    if (!S.pcPhoto) { showTip('Falta la foto de tu producto. Tocá el recuadro de arriba para sumarla.', null, { err: true }); return; }
+    if (!need('pcname') || !need('pcprice', 1)) return;
+    go('pprev');
+  },
+  pcSave() { S.prods.unshift({ id: S.nextId++, name: S.pcName.slice(0, 40), price: +digits(S.pcPrice), desc: S.pcDesc, hidden: false, photo: 't-tienda', image: S.pcImage || null }); S.pf = 'todos'; H = [['menu', null], ['dash', null]]; S.notice = 'Listo. Guardamos tu producto.'; render('prods'); },
   editProd(a) { const p = prod(a); S.editing = p.id; S.pdraft = { name: p.name, price: p.price, desc: p.desc, photo: true, image: p.image || null }; go('pedit'); },
   pSave() {
     if (!need('pname') || !need('pprice', 1)) return;
@@ -995,6 +1032,7 @@ phone.addEventListener('click', e => {
   const t = e.target; let el;
   if (cur === 'splash') { go('wel', 1, { replace: true }); return; }
   if ((el = t.closest('[data-voice]'))) { voice(el); return; }
+  if ((el = t.closest('[data-clear]'))) { const f = $('#' + el.dataset.clear, screen); if (f) { f.value = ''; f.focus(); } return; }
   if ((el = t.closest('[data-pick]'))) { S.picked = +el.dataset.pick; render('pick'); return; }
   if ((el = t.closest('[data-opt]'))) {
     const [k, v] = el.dataset.opt.split(':');
