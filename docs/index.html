@@ -487,6 +487,25 @@ const P = {
 };
 const ic = (k, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${P[k] || ''}</svg>`;
 
+/* ---------- guardado local: el progreso sobrevive si se recarga la página ---------- */
+const LS_KEY = 'yo-emprendo-v1';
+const toJSON = (k, v) => v instanceof Set ? { __set: [...v] } : v, fromJSON = (k, v) => v && v.__set ? new Set(v.__set) : v;
+let LS_WARNED = false;
+function saveState() {
+  if (!cur || cur === 'splash') return;
+  const data = { S, cur, curArg, H };
+  try { localStorage.setItem(LS_KEY, JSON.stringify(data, toJSON)); return; } catch (e) { /* lleno o bloqueado: probamos sin las fotos propias */ }
+  try {
+    const lite = JSON.parse(JSON.stringify(data, toJSON)), isData = v => typeof v === 'string' && v.startsWith('data:');
+    Object.keys(lite.S.c.fotos).forEach(k => { if (isData(lite.S.c.fotos[k])) delete lite.S.c.fotos[k]; });
+    if (isData(lite.S.pcImage)) lite.S.pcImage = null;
+    localStorage.setItem(LS_KEY, JSON.stringify(lite));
+    if (!LS_WARNED) { LS_WARNED = true; toast('Guardamos tu avance. Las fotos no entran en la memoria de este celular.'); }
+  } catch (e) { /* sin guardado: la app sigue funcionando igual */ }
+}
+function loadState() { try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw, fromJSON) : null; } catch (e) { return null; } }
+function clearState() { try { localStorage.removeItem(LS_KEY); } catch (e) { } }
+
 /* ---------- estado ---------- */
 let S, H = [], cur = null, curArg = null, TM;
 function reset() {
@@ -742,11 +761,11 @@ function openGallery(key, tab = 'real') {
   if (RM() || tab === 'ej') o.classList.add('in'); else requestAnimationFrame(() => o.classList.add('in'));
   ($('.gal-ph.on', o) || $('button', o)).focus();
 }
-/* achica la foto (lado mayor 1400px) para que la app y el PDF no se pongan lentos */
+/* achica la foto (lado mayor 1200px; logo 800px) para que la app, el PDF y el guardado local no se pongan lentos */
 function readPhoto(file, keepPng) {
   return new Promise((ok, fail) => {
     const url = URL.createObjectURL(file), im = new Image();
-    im.onload = () => { const r = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(keepPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85)); };
+    im.onload = () => { const r = Math.min(1, (keepPng ? 800 : 1200) / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(keepPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85)); };
     im.onerror = () => { URL.revokeObjectURL(url); fail(); };
     im.src = url;
   });
@@ -886,6 +905,7 @@ function render(name, arg) {
   if (tip && fresh) BT = setTimeout(() => { if (cur === name) showTip(tip, null, { info: !!PAGE_NOTE }); }, name === 'menu' ? 900 : 650);
   if (SPOT[name] && !SEEN.has(name)) { SEEN.add(name); setTimeout(() => { if (cur === name) help(); }, 600); }
   if (r.after) r.after();
+  saveState();
   if (r.auto) TM = setTimeout(() => go(r.auto[0], r.auto[2], { replace: true }), r.auto[1]);
 }
 const val = id => { const f = $('#' + id, screen); return f ? f.value.trim() : ''; };
@@ -1121,7 +1141,9 @@ phone.addEventListener('input', e => { if (e.target.matches('[inputmode="numeric
 const jump = $('#jump');
 jump.innerHTML = Object.keys(R).map(k => `<option value="${k}">${NAMES[k] || k}</option>`).join('');
 jump.addEventListener('change', () => { if (cur === 'pedit' || jump.value === 'pedit') { S.editing = 'new'; S.pdraft = S.pdraft || { name: '', price: '', desc: '', photo: false }; } if (jump.value === 'fair') S.fair = 1; H = [['menu', null]]; render(jump.value, jump.value === 'wel' ? 1 : null); });
-$('#restart').addEventListener('click', () => { reset(); S.phone = '3425551234'; H = []; cur = null; render('menu'); });
+window.addEventListener('pagehide', saveState);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+$('#restart').addEventListener('click', () => { clearState(); reset(); S.phone = '3425551234'; H = []; cur = null; render('menu'); });
 
 const query = new URLSearchParams(location.search);
 /* Accesos fijos para QR (no cambiar estos nombres: están impresos):
@@ -1136,7 +1158,17 @@ const ver = (query.get('ver') || (hs === 'ver-tienda' ? 'tienda' : '')).toLowerC
 let start = ['menu'];
 S.phone = '3425551234';
 let directScreen = null;
-if (paso) {
+if (query.has('nuevo')) clearState();   // ?nuevo: empezar de cero (entre participantes de la prueba)
+const saved = loadState();
+if (saved && saved.S) { const base = S; S = Object.assign(base, saved.S); S.c = Object.assign({}, base.c, saved.S.c); }
+if (paso && saved) {
+  /* con avance guardado, el QR lleva al paso si ya está abierto; si no, al recorrido */
+  const m = paso.match(/^(carpeta|tienda)(?:-(\d+))?$/), n = m ? +m[2] || 0 : 0;
+  if (m && m[1] === 'tienda') directScreen = n >= 1 && n <= 6 && (n === 1 || S.tDone.has(n - 1)) ? 't' + n : 'tRoute';
+  else if (m) directScreen = n > CN ? (cReady() ? 'cFin' : 'cRoute') : n >= 1 && (n === 1 || S.cDone.has(n - 1)) ? 'c' + n : 'cRoute';
+  else if (paso === 'links') directScreen = 'links';
+  else if (paso === 'panel') directScreen = 'dash';
+} else if (paso) {
   const m = paso.match(/^(carpeta|tienda)(?:-(\d+))?$/);
   S.phone = '3425551234'; S.shop = 'Mora'; S.desc = 'Carteras, bolsos y accesorios hechos para acompañarte todos los días.'; S.intro = true;
   if (m && m[1] === 'tienda') {
@@ -1157,11 +1189,15 @@ if (paso) {
   else if (paso === 'panel') directScreen = 'dash';
 }
 if (ver === 'tienda') {
-  S.phone = '3425551234'; S.shop = 'Mora'; S.desc = 'Carteras, bolsos y accesorios hechos para acompañarte todos los días.';
+  if (!saved) { S.phone = '3425551234'; S.shop = 'Mora'; S.desc = 'Carteras, bolsos y accesorios hechos para acompañarte todos los días.'; }
   directScreen = 'shop';
 }
 window.addEventListener('hashchange', () => { if (/^#(tienda|carpeta|feria)(-\d+)?$|^#ver-tienda$/i.test(location.hash)) location.reload(); });
+/* el QR ya se usó: se limpia la dirección para que recargar no vuelva al paso del QR ni borre el avance (?nuevo) */
+if (location.search || location.hash) { try { history.replaceState(null, '', location.pathname); } catch (e) { } }
+const savedScreen = saved && saved.cur && R[saved.cur] && !['splash', 'pick'].includes(saved.cur) ? saved.cur : null;
 if (directScreen) home(directScreen);
+else if (savedScreen) { H = Array.isArray(saved.H) ? saved.H.filter(h => R[h[0]]) : []; try { render(savedScreen, saved.curArg); } catch (e) { H = []; render('menu'); } }
 else render(...start);
 })();
 </script>
