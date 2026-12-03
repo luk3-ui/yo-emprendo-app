@@ -358,6 +358,27 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .pc-card-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}
 .pc-card-b h2{font-size:28px}
 .pc-card-price{font-size:30px;font-weight:700;color:#4846b3}
+/* carpeta lista: carrusel con las páginas reales del PDF y vista grande */
+.cf-ttl{display:flex;align-items:center;gap:12px;font-size:clamp(26px,3.9cqh,32px)}
+.cf-ok{width:44px;height:44px;flex:none;border-radius:50%;background:#15803d;color:#fff;display:grid;place-items:center}.cf-ok svg{width:28px;height:28px;stroke-width:2.6}
+.cf-car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px 0 -32px;padding:4px 22px 8px 32px;scroll-padding:0 32px}
+.cf-pg{position:relative;flex:0 0 88%;aspect-ratio:1123/794;overflow:hidden;border:2px solid #101010;border-radius:12px;background:#fff;scroll-snap-align:start}
+.cf-sc{position:absolute;left:0;top:0;width:1123px;height:794px;transform:scale(var(--s,.28));transform-origin:0 0;pointer-events:none}
+.cf-n{position:absolute;right:8px;bottom:8px;padding:4px 10px;border-radius:10px;background:#101010;color:#fff;font-size:18px;font-weight:700}
+.cf-open{position:absolute;inset:0;width:100%;height:100%;background:transparent;border-radius:10px}
+.cf-open:focus-visible{outline:3px solid #facc15;outline-offset:-3px}
+.cf-hint{margin-top:-8px}
+.cf-zoom{position:absolute;inset:0;z-index:14;display:flex;flex-direction:column;gap:12px;padding:20px 16px 22px;background:#101010;color:#fff}
+.cfz-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.cfz-pg{position:absolute;left:50%;top:50%;width:1123px;height:794px;transform-origin:center center;box-shadow:0 0 0 2px #fafaf9}
+.cfz-n{text-align:center;font-size:20px;font-weight:700}
+.cfz-nav{display:flex;justify-content:space-between;gap:14px;padding-right:2px}.cfz-nav .btn.sm{flex:1 1 0;min-width:0;width:auto;justify-content:center;margin:0 0 5px 5px}
+.cfz-fwd svg{transform:rotate(180deg)}
+.cf-zoom .btn.mini{margin:0 5px 0 0;width:calc(100% - 5px)}
+#screen.fit[data-k=c5] textarea.field{min-height:clamp(140px,28cqh,300px);height:clamp(140px,28cqh,300px)}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cf-row .btn.mini{min-height:76px;font-size:20px;padding:8px 10px;margin:0 0 10px}
+.cf-zoom .btn{color:#101010}.cf-zoom .btn[disabled]{color:#6f6f6f}
+#screen[data-k=cFin]>.btn,#screen[data-k=cFin] .cta-bar>.btn{font-size:clamp(24px,3.4cqh,30px)}
 /* barra fija con el botón principal */
 .cta-bar{position:sticky;bottom:calc(-28px - env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:12px;margin:0 -22px calc(-28px - env(safe-area-inset-bottom)) -32px;padding:14px 22px calc(18px + env(safe-area-inset-bottom)) 32px;background:var(--bg);border-top:1px solid var(--gris-c)}
 .cta-bar>.btn{margin-bottom:0}
@@ -714,9 +735,23 @@ R.c2 = () => { const n = PH.filter(([k]) => F()[k]).length, T = PH.length; retur
 R.c3 = () => ({ fit: true, html: `${bar()}${prog(3, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 12 y 13 de tu guía</span></div>${hero('Cómo lo hago', 'Contá lo que hace especial tu forma de trabajar.')}${field('how', 'Cómo lo hago', { area: true, ph: `Ej: Cada pieza que hacemos en ${S.shop || 'mi marca'} se crea a partir de…`, v: S.how })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 3 })}` });
 R.c4 = () => ({ fit: true, html: `${bar()}${prog(4, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 14 y 15 de tu guía</span></div>${hero('Mi historia', 'Contá cómo nació tu marca.')}${field('story', 'Mi historia', { area: true, ph: `Ej: ${S.shop || 'Mi marca'} nació en 2019, cuando…`, v: S.story })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 4 })}` });
 /* etapa 5 en dos pantallas para que ninguna necesite scroll: primero «Quién soy», después los datos de contacto */
-R.c5 = () => ({ fit: true, html: `${bar()}${prog(5, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 16 y 17 de tu guía</span></div>${hero('Quién soy')}${field('cnombre', 'Tu nombre', { ph: 'Ej: Marta Gómez', v: S.c.contacto.nombre, voice: false, err: 'Escribí tu nombre.' })}${field('who', 'Presentate con tus palabras', { area: true, ph: 'Ej: Soy Marta y hago carteras de cuero desde 2019.', v: S.who })}<div class="sp"></div>${btn('Seguir', 'c5Next', { tone: TF })}` });
+R.c5 = () => ({ fit: true, html: `${bar()}${prog(5, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Revisá las páginas 16 y 17 de tu guía</span></div>${hero('Quién soy')}${field('who', 'Pasá lo que escribiste en la página 16 de tu guía', { area: true, ph: 'Ej: Soy Marta y hago carteras de cuero desde 2019.', v: S.who, err: 'Pasá acá lo que escribiste en tu guía.' })}<div class="sp"></div>${btn('Seguir', 'c5Next', { tone: TF })}` });
 R.c5b = () => ({ fit: true, html: `${bar()}${prog(5, CN, TF)}<div class="hint" role="note">${ic('info')}<span>Estos datos van en la última página de tu carpeta</span></div>${hero('Tus datos de contacto')}${field('cwa', 'WhatsApp', { tel: true, v: S.c.contacto.whatsapp || S.phone, voice: false })}${field('cig', 'Instagram (si tenés)', { ph: 'Ej: @mora.cueros', v: S.c.contacto.instagram, voice: false })}${field('cciudad', 'Ciudad', { ph: 'Ej: Santa Fe', v: S.c.contacto.ciudad, voice: false })}<div class="sp"></div>${btn('Guardar etapa', 'cSave', { tone: TF, arg: 5 })}` });
-R.cFin = () => { const est = F().producto_estrella, logo = F().logo; return { html: `${bar()}<div class="card t-exito" style="pointer-events:none;min-height:150px">${ic('check')}¡Tu carpeta está lista!<small>La ven los organizadores al inscribirte.</small></div><figure class="cf-prev" aria-label="Así se ve la tapa de tu carpeta"><div class="cf-photo">${est ? `<img src="${est}" alt="Tu producto estrella">` : ''}</div><div class="cf-brand">${logo ? `<img src="${logo}" alt="Tu logo">` : `<b>${esc(S.shop || 'Mi marca')}</b>`}</div><figcaption>Así se ve la tapa</figcaption></figure>${btn('Descargar mi carpeta', 'download', { tone: TF, icon: 'dl', keep: true })}${btn('Inscribirme a una feria', 'toFerias', { tone: 'exito' })}${btn('Cambiar algo', 'toCarpeta', { sec: true, cls: 'mini' })}` }; };
+/* carpeta lista: las 5 páginas del PDF en un carrusel; tocando una se ve grande antes de descargar */
+R.cFin = () => ({ fit: true, html: `${bar()}<div><h1 tabindex="-1" class="cf-ttl"><span class="cf-ok">${ic('check')}</span>¡Tu carpeta está lista!</h1><p class="lead muted" style="margin-top:6px">Deslizá para ver las 5 páginas. Tocá una para verla grande.</p></div><style>${PDF_CSS}</style><div class="cf-car t-${TF}" aria-label="Las 5 páginas de tu carpeta">${pdfPages().map((pg, i) => `<div class="cf-pg"><div class="cf-sc" aria-hidden="true">${pg}</div><span class="cf-n" aria-hidden="true">${i + 1} de 5</span><button type="button" class="cf-open" data-act="cfZoom" data-arg="${i}" aria-label="Ver grande la página ${i + 1} de 5"></button></div>`).join('')}</div><div class="sp"></div>${btn('Descargar mi carpeta', 'download', { tone: TF, icon: 'dl', keep: true })}<div class="cf-row">${btn('Inscribirme a una feria', 'toFerias', { sec: true, cls: 'mini' })}${btn('Cambiar algo', 'toCarpeta', { sec: true, cls: 'mini' })}</div>`, after: cfScale });
+function cfScale() { $$('.cf-pg', screen).forEach(p => p.style.setProperty('--s', p.clientWidth / PDF_W)); }
+function cfZoom(i) {
+  closeHelp(); const old = $('.cf-zoom', phone); if (old) old.remove();
+  const pages = pdfPages(), o = document.createElement('div'); o.className = 'cf-zoom'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', `Página ${i + 1} de 5 de tu carpeta`);
+  o.innerHTML = `<style>${PDF_CSS}</style><div class="cfz-stage"><div class="cfz-pg">${pages[i]}</div></div><p class="cfz-n">Página ${i + 1} de 5</p><div class="cfz-nav"><button type="button" class="btn sm sec" data-z="prev" ${i === 0 ? 'disabled' : ''}>${ic('back')}Anterior</button><button type="button" class="btn sm sec" data-z="next" ${i === 4 ? 'disabled' : ''}>Siguiente<span class="cfz-fwd">${ic('back')}</span></button></div><button type="button" class="btn sec mini cfz-close" data-z="close">Cerrar</button>`;
+  phone.appendChild(o);
+  const fit = () => { const st = $('.cfz-stage', o), pg = $('.cfz-pg', o); if (!st || !pg) return; const W = st.clientWidth, H = st.clientHeight, rot = H > W * 1.1, s = rot ? Math.min(H / PDF_W, W / PDF_H) : Math.min(W / PDF_W, H / PDF_H); pg.style.transform = `translate(-50%,-50%) ${rot ? 'rotate(90deg) ' : ''}scale(${s})`; };
+  fit(); o._fit = fit;
+  o.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; const z = b.dataset.z; if (z === 'close') { o.remove(); const t = $(`[data-act="cfZoom"][data-arg="${i}"]`, screen); if (t) t.focus(); } else cfZoom(z === 'next' ? i + 1 : i - 1); });
+  o.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); $('[data-z=close]', o).click(); } if (e.key === 'Tab') { const it = $$('button:not([disabled])', o), f = it[0], l = it[it.length - 1]; if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); } } });
+  $('[data-z=close]', o).focus();
+}
+window.addEventListener('resize', () => { if (cur === 'cFin') cfScale(); const z = $('.cf-zoom', phone); if (z && z._fit) z._fit(); });
 
 /* ---------- galería simulada del celular (Galería / Cámara) ---------- */
 const GAL = [
@@ -786,7 +821,8 @@ function usePhoto(key, src) {
 
 /* ---------- carpeta en PDF: 5 páginas A4 apaisadas, según prototipocarpeta.pdf ---------- */
 /* foto elegida en la galería simulada; si falta, un recuadro que lo avisa */
-const pdfImg = (src, alt, fit = 'cover') => src ? `<img src="${src}" alt="${esc(alt)}" style="width:100%;height:100%;object-fit:${fit};display:block">` : `<div class="pdf-empty">Falta esta foto</div>`;
+/* la foto entra entera y con su proporción original (html2canvas no respeta object-fit: por eso va como fondo con background-size) */
+const pdfImg = (src, alt) => src ? `<div role="img" aria-label="${esc(alt)}" style="width:100%;height:100%;background:url('${String(src).replace(/'/g, '%27')}') center / contain no-repeat"></div>` : `<div class="pdf-empty">Falta esta foto</div>`;
 const pdfText = t => esc(t || '').split(/\n+/).filter(Boolean).map(p => `<p>${p}</p>`).join('') || '<p class="pdf-muted">Todavía no escribiste esta parte.</p>';
 function pdfPages() {
   const f = S.c.fotos, k = S.c.contacto, brand = esc(S.shop || 'Mi marca');
@@ -803,7 +839,7 @@ function pdfPages() {
     /* 4 · Cómo lo hago (paso 3) + productos para la feria */
     `<section class="pdf-pg pdf-como"><div class="pdf-como-txt"><h2 class="pdf-h">CÓMO LO HAGO</h2><div class="pdf-txt">${pdfText(S.how)}</div></div><div class="pdf-como-foto">${pdfImg(f.feria || f.detalle, 'Productos para la feria')}</div>${foot}</section>`,
     /* 5 · Contacto */
-    `<section class="pdf-pg pdf-contacto"><div class="pdf-contacto-in">${logo('pdf-contacto-logo')}<dl class="pdf-datos">${dato('Responsable', k.nombre)}${dato('WhatsApp', k.whatsapp)}${dato('Instagram', k.instagram)}${dato('Ciudad', k.ciudad)}</dl></div><div class="pdf-band pdf-band-ink">${brand} · Carpeta de presentación</div></section>`,
+    `<section class="pdf-pg pdf-contacto"><div class="pdf-contacto-in">${logo('pdf-contacto-logo')}<dl class="pdf-datos">${k.nombre ? dato('Responsable', k.nombre) : ''}${dato('WhatsApp', k.whatsapp)}${dato('Instagram', k.instagram)}${dato('Ciudad', k.ciudad)}</dl></div><div class="pdf-band pdf-band-ink">${brand} · Carpeta de presentación</div></section>`,
   ];
 }
 const PDF_W = 1123, PDF_H = 794;   // A4 apaisado a 96 dpi
@@ -831,7 +867,10 @@ const PDF_CSS = `.pdf-pg{position:relative;width:${PDF_W}px;height:${PDF_H}px;ba
 .pdf-datos{display:grid;grid-template-columns:220px 1fr;row-gap:26px;font-size:22px}.pdf-datos dt{color:#6f6f6f}.pdf-datos dd{font-weight:700}
 .pdf-band-ink{position:absolute;left:0;right:0;bottom:0;height:72px;background:#101010;justify-content:flex-start;padding-left:190px}`;
 const loadScript = src => new Promise((ok, ko) => { if ($(`script[src="${src}"]`)) { ok(); return; } const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-const waitImgs = root => Promise.all($$('img', root).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+const waitImgs = root => Promise.all([
+  ...$$('img', root).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })),
+  ...$$('[role=img][style*="url("]', root).map(d => new Promise(r => { const m = d.getAttribute('style').match(/url\('([^']+)'\)/); if (!m) return r(); const im = new Image(); im.onload = im.onerror = r; im.src = m[1]; })),
+]);
 /* imprime las mismas páginas: sirve si no hay internet o si la app se abre como archivo local */
 function pdfPrint(pages) {
   const fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; document.body.appendChild(fr);
@@ -1100,13 +1139,14 @@ const ACT = {
     if (a === 2 && !PH.every(([k]) => F()[k])) return;
     if (a === 3) { S.how = val('how'); if (!need('how')) return; }
     if (a === 4) { S.story = val('story'); if (!need('story')) return; }
-    if (a === 5) { Object.assign(S.c.contacto, { whatsapp: val('cwa'), instagram: val('cig'), ciudad: val('cciudad') }); if (!S.c.contacto.nombre || !S.who) { go('c5'); return; } }
+    if (a === 5) { Object.assign(S.c.contacto, { whatsapp: val('cwa'), instagram: val('cig'), ciudad: val('cciudad') }); if (!S.who) { go('c5'); return; } }
     S.cDone.add(a); H = [['menu', null], ['ferias', null], ['cRoute', null]];
     if (cReady()) { render('cFin'); toast(`¡Terminaste las ${CN} etapas!`); } else { render('cRoute'); toast(`Etapa ${a} lista.`); }
   },
-  c5Next() { S.who = val('who'); S.c.contacto.nombre = val('cnombre'); if (!need('cnombre') || !need('who')) return; go('c5b'); },
+  c5Next() { S.who = val('who'); if (!need('who')) return; go('c5b'); },
   tipsGo() { S.tipsSeen = true; go('c2', null, { replace: true }); },
   download() { downloadPdf(); },
+  cfZoom(a) { cfZoom(+a); },
   map() { toast('Se abriría el mapa. (prototipo)'); },
   remind() { toast('Listo, te avisamos cuando abra.'); },
   calendar() { toast('Agregado a tu calendario. (prototipo)'); },
