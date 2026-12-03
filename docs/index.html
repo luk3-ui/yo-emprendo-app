@@ -348,9 +348,9 @@ button.shop-card{display:block;width:100%;padding:0;text-align:left;cursor:point
 .fld-x svg{width:28px;height:28px;stroke-width:2.2}
 .inwrap:has(.field:placeholder-shown) .fld-x{display:none}
 .btn.sec[data-voice].is-listening{border:2px solid #101010;background:#fff}
-.btn[data-voice].is-listening svg{animation:micPulse 1s ease-in-out infinite}
+.btn[data-voice].is-listening svg,.btn[data-voice].animate-pulse svg{animation:micPulse 1s ease-in-out infinite}
 @keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.88)}}
-@media(prefers-reduced-motion:reduce){.btn[data-voice].is-listening svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.btn[data-voice].is-listening svg,.btn[data-voice].animate-pulse svg{animation:none}}
 .pc-card{display:flex;flex-direction:column;border:2px solid #101010;border-radius:18px;overflow:hidden;background:#fff}
 .pc-card-img{flex:none;overflow:hidden;height:220px;background:#c3d3f6;color:#1e40af;display:grid;place-items:center}
 .pc-card-img img{width:100%;height:100%;object-fit:cover;display:block}
@@ -932,7 +932,7 @@ function ctaBar() {
 }
 window.addEventListener('resize', () => { if (cur) ctaBar(); });
 function render(name, arg) {
-  clearTimeout(TM); clearTimeout(BT); closeHelp();
+  detenerDictado(); clearTimeout(TM); clearTimeout(BT); closeHelp();
   cur = name; curArg = arg;
   const r = R[name](arg);
   screen.innerHTML = withBanner(name, r.html); screen.style.background = r.bg || ''; screen.style.color = r.fg || '';
@@ -1018,10 +1018,36 @@ function help() {
   showTip(text, cfg);
 }
 const pcKeep = () => { if (cur !== 'pnew') return; S.pcName = val('pcname'); S.pcPrice = val('pcprice'); S.pcDesc = val('pcdesc'); };
-function voice(btn) {
-  if (btn.classList.contains('is-listening')) return;
-  const lab = $('[data-vl]', btn), old = lab.textContent, f = $('#' + btn.dataset.voice, screen); lab.textContent = 'Escuchando…'; btn.classList.add('is-listening'); btn.setAttribute('aria-pressed', 'true');
-  setTimeout(() => { btn.classList.remove('is-listening'); btn.removeAttribute('aria-pressed'); if (f) { const ej = (f.placeholder || '').replace(/^Ej:\s*/, ''); f.value = f.inputMode === 'numeric' ? '4500' : ej || 'Sabores de Casa'; } lab.textContent = old; toast('Voz simulada: es un prototipo.'); }, 1100);
+/* ---------- dictado por voz (Web Speech API del navegador, sin servidores) ---------- */
+let DICTADO = null; // { rec, input, boton, label }
+function detenerDictado() { if (DICTADO) DICTADO.rec.abort(); }
+function iniciarDictado(inputElement, botonElement) {
+  if (!inputElement || !botonElement) return;
+  if (DICTADO) { if (DICTADO.boton === botonElement) { DICTADO.rec.stop(); return; } DICTADO.rec.abort(); }
+  const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reconocedor) { toast('Tu navegador no permite dictar por voz. Probá desde Chrome, o escribilo con el teclado.'); return; }
+  const lab = $('[data-vl]', botonElement), original = lab ? lab.textContent : 'Hablar';
+  const rec = new Reconocedor();
+  rec.lang = 'es-AR'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+  DICTADO = { rec, input: inputElement, boton: botonElement };
+  const restaurar = () => { if (lab) lab.textContent = original; botonElement.classList.remove('is-listening', 'animate-pulse'); botonElement.removeAttribute('aria-pressed'); if (DICTADO && DICTADO.rec === rec) DICTADO = null; };
+  rec.onresult = e => {
+    let texto = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) texto += e.results[i][0].transcript;
+    texto = texto.trim(); if (!texto || !inputElement.isConnected) return;
+    if (inputElement.inputMode === 'numeric') texto = texto.replace(/\D/g, '');
+    const previo = inputElement.value.trim(), sep = previo && inputElement.inputMode !== 'numeric' ? ' ' : '';
+    inputElement.value = previo + sep + texto;
+    inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  rec.onerror = e => {
+    restaurar();
+    const msg = { 'not-allowed': 'Para dictar, permití el uso del micrófono en el navegador.', 'service-not-allowed': 'Para dictar, permití el uso del micrófono en el navegador.', 'no-speech': 'No te escuché. Tocá «Hablar» y probá de nuevo.', 'audio-capture': 'No encuentro el micrófono del teléfono.', network: 'Para dictar hace falta conexión a internet.' }[e.error];
+    if (msg) toast(msg);
+  };
+  rec.onend = restaurar;
+  try { rec.start(); } catch (err) { restaurar(); toast('No pude activar el micrófono. Probá de nuevo.'); return; }
+  if (lab) lab.textContent = 'Te escucho...';
+  botonElement.classList.add('is-listening', 'animate-pulse'); botonElement.setAttribute('aria-pressed', 'true');
 }
 const saveDraftFromScreen = () => {
   const m = { shop: 'shop', wa: 'wa', pname: 'name', pprice: 'price', pdesc: 'desc' };
@@ -1158,7 +1184,7 @@ const ACT = {
 phone.addEventListener('click', e => {
   const t = e.target; let el;
   if (cur === 'splash') { go('wel', 1, { replace: true }); return; }
-  if ((el = t.closest('[data-voice]'))) { voice(el); return; }
+  if ((el = t.closest('[data-voice]'))) { iniciarDictado($('#' + el.dataset.voice, screen), el); return; }
   if ((el = t.closest('[data-clear]'))) { const f = $('#' + el.dataset.clear, screen); if (f) { f.value = ''; f.focus(); } return; }
   if ((el = t.closest('[data-pick]'))) { S.picked = +el.dataset.pick; render('pick'); return; }
   if ((el = t.closest('[data-opt]'))) {
